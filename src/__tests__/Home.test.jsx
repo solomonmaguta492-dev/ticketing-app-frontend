@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { http, HttpResponse } from "msw";
-import { server } from "../mocks/server";
+import { describe, expect, it, vi } from "vitest";
+import * as firestore from "firebase/firestore";
 import Home from "../pages/Home";
 
 function renderHome() {
@@ -57,9 +57,7 @@ describe("Home page", () => {
   });
 
   it("shows the error when events can't load", async () => {
-    server.use(
-      http.get("*/events", () => HttpResponse.json({ detail: "Server is down" }, { status: 500 })),
-    );
+    vi.spyOn(firestore, "getDocs").mockRejectedValueOnce(new Error("Server is down"));
     renderHome();
     expect(await screen.findByRole("alert")).toHaveTextContent("Server is down");
   });

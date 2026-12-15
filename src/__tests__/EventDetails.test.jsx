@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { http, HttpResponse } from "msw";
-import { server } from "../mocks/server";
+import { describe, expect, it, vi } from "vitest";
+import * as firestore from "firebase/firestore";
 import EventDetails from "../pages/EventDetails";
 
 function renderDetails(eventId) {
@@ -76,34 +76,30 @@ describe("Event details page", () => {
   });
 
   it("shows the server's message for other errors", async () => {
-    server.use(
-      http.get("*/events/:eventId", () =>
-        HttpResponse.json({ detail: "Server is down" }, { status: 500 }),
-      ),
-    );
+    vi.spyOn(firestore, "getDoc").mockRejectedValueOnce(new Error("Server is down"));
     renderDetails(1);
     expect(await screen.findByRole("alert")).toHaveTextContent("Server is down");
   });
 
   it("shows the event image when there is one", async () => {
-    server.use(
-      http.get("*/events/:eventId", () =>
-        HttpResponse.json({
-          id: 7,
-          title: "Photo Walk",
-          description: "A walk through the city.",
-          venue: "CBD",
-          category: "Art",
-          date: "2027-02-01T09:00:00",
-          price: "300.00",
-          total_tickets: 20,
-          tickets_left: 5,
-          image_url: "https://example.com/walk.jpg",
-          created_by: 1,
-          created_at: "2026-12-01T10:00:00",
-        }),
-      ),
-    );
+    vi.spyOn(firestore, "getDoc").mockResolvedValueOnce({
+      exists: () => true,
+      id: "7",
+      data: () => ({
+        id: 7,
+        title: "Photo Walk",
+        description: "A walk through the city.",
+        venue: "CBD",
+        category: "Art",
+        date: "2027-02-01T09:00:00",
+        price: "300.00",
+        total_tickets: 20,
+        tickets_left: 5,
+        image_url: "https://example.com/walk.jpg",
+        created_by: 1,
+        created_at: "2026-12-01T10:00:00",
+      }),
+    });
     const { container } = renderDetails(7);
     await screen.findByRole("heading", { name: "Photo Walk" });
     expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/walk.jpg");
