@@ -9,6 +9,7 @@ import Register from "./pages/Register";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
 
+
 export default function App() {
   return (
     <Routes>

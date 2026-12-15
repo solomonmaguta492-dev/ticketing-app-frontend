@@ -1,13 +1,13 @@
-
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
+
 
 const inputClass =
   "mt-1 w-full rounded-md border border-line bg-page px-3 py-2 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from || "/";
@@ -27,6 +27,18 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleLogin() {
+    setError("");
+    setSubmitting(true);
+    try {
+      await loginWithGoogle();
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message);
@@ -83,6 +95,23 @@ export default function Login() {
             {submitting ? "Logging in…" : "Log in"}
           </button>
         </form>
+
+        <div className="my-4 flex items-center gap-3 text-xs text-muted">
+          <div className="h-px flex-1 bg-line" />
+          <span>OR</span>
+          <div className="h-px flex-1 bg-line" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          disabled={submitting}
+          className="w-full rounded-md border border-line bg-page py-2.5 text-sm font-medium text-text hover:bg-line/40 disabled:opacity-60"
+        >
+          Continue with Google
+        </button>
+
+        <p className="mt-4 text-center text-sm text-muted"></p>
 
         <p className="mt-4 text-center text-sm text-muted">
           New to TiketiHub?{" "}

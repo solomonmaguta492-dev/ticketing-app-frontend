@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
@@ -14,7 +13,7 @@ function checkForm({ name, email, password, confirm }) {
 }
 
 export default function Register() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
@@ -36,6 +35,18 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register(form.name.trim(), form.email.trim(), form.password);
+      navigate("/", { replace: true });
+   } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleSignup() {
+    setError("");
+    setSubmitting(true);
+    try {
+      await loginWithGoogle();
       navigate("/", { replace: true });
     } catch (err) {
       setError(err.message);
@@ -89,6 +100,21 @@ export default function Register() {
             {submitting ? "Creating account…" : "Create account"}
           </button>
         </form>
+
+        <div className="my-4 flex items-center gap-3 text-xs text-muted">
+          <div className="h-px flex-1 bg-line" />
+          <span>OR</span>
+          <div className="h-px flex-1 bg-line" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGoogleSignup}
+          disabled={submitting}
+          className="w-full rounded-md border border-line bg-page py-2.5 text-sm font-medium text-text hover:bg-line/40 disabled:opacity-60"
+        >
+          Sign up with Google
+        </button>
 
         <p className="mt-4 text-center text-sm text-muted">
           Already have an account?{" "}
