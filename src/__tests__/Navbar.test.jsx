@@ -1,13 +1,17 @@
+
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
+import { AuthProvider } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
 function renderNavbar() {
   return render(
     <MemoryRouter>
-      <Navbar />
+      <AuthProvider>
+        <Navbar />
+      </AuthProvider>
     </MemoryRouter>,
   );
 }
@@ -43,6 +47,41 @@ describe("Navbar", () => {
     const menu = document.getElementById("mobile-menu");
     await user.click(menu.querySelector("a"));
 
+    expect(document.getElementById("mobile-menu")).not.toBeInTheDocument();
+  });
+
+  it("greets a logged-in user and lets them log out", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("token", "mock-token-2");
+    renderNavbar();
+
+    expect(await screen.findByText("Hi, Jane")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Create event" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Log out" }));
+
+    expect(screen.getAllByRole("link", { name: "Sign in" }).length).toBeGreaterThan(0);
+    expect(localStorage.getItem("token")).toBeNull();
+  });
+
+  it("shows the Create event link to admins", async () => {
+    localStorage.setItem("token", "mock-token-1");
+    renderNavbar();
+
+    expect((await screen.findAllByRole("link", { name: "Create event" })).length).toBeGreaterThan(0);
+  });
+
+  it("lets a logged-in user log out from the mobile menu", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("token", "mock-token-2");
+    renderNavbar();
+    await screen.findByText("Hi, Jane");
+
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    const menu = document.getElementById("mobile-menu");
+    await user.click(menu.querySelector("button"));
+
+    expect(localStorage.getItem("token")).toBeNull();
     expect(document.getElementById("mobile-menu")).not.toBeInTheDocument();
   });
 });
