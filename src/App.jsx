@@ -6,6 +6,8 @@ import Home from "./pages/Home";
 import EventDetails from "./pages/EventDetails";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import BookEvent from "./pages/BookEvent";
+import MyBookings from "./pages/MyBookings";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
 
@@ -18,12 +20,14 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
 
-        {/* Pages that need a logged-in user; Korir replaces the placeholders */}
+
+        {/* Pages that need a logged-in user */}
         <Route
           path="events/:eventId/book"
           element={
             <ProtectedRoute>
-              <ComingSoon title="Book tickets" owner="Korir" />
+
+              <BookEvent />
             </ProtectedRoute>
           }
         />
@@ -31,7 +35,7 @@ export default function App() {
           path="my-bookings"
           element={
             <ProtectedRoute>
-              <ComingSoon title="My bookings" owner="Korir" />
+              <MyBookings />
             </ProtectedRoute>
           }
         />

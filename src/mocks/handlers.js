@@ -9,6 +9,13 @@ const BASE_USERS = [
 
 let users = BASE_USERS.map((user) => ({ ...user }));
 
+
+let bookings = mockBookings.map((booking) => ({ ...booking }));
+
+export function resetMockBookings() {
+  bookings = mockBookings.map((booking) => ({ ...booking }));
+}
+
 export function resetMockUsers() {
   users = BASE_USERS.map((user) => ({ ...user }));
 }
@@ -47,7 +54,47 @@ export const handlers = [
     return HttpResponse.json(event);
   }),
 
-  http.get("*/bookings/me", () => HttpResponse.json(mockBookings)),
+  http.get("*/bookings/me", () => HttpResponse.json(bookings)),
+
+  http.post("*/bookings", async ({ request }) => {
+    const { event_id: eventId, quantity } = await request.json();
+    const event = mockEvents.find((e) => e.id === Number(eventId));
+    if (!event) {
+      return HttpResponse.json({ detail: "Event not found" }, { status: 404 });
+    }
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      return HttpResponse.json({ detail: "You can book between 1 and 10 tickets" }, { status: 422 });
+    }
+    if (event.tickets_left < quantity) {
+      return HttpResponse.json({ detail: "Not enough tickets left" }, { status: 400 });
+    }
+    const booking = {
+      id: bookings.length + 1,
+      user_id: 2,
+      event_id: event.id,
+      quantity,
+      total_price: (Number(event.price) * quantity).toFixed(2),
+      status: "confirmed",
+      created_at: new Date().toISOString(),
+      event_title: event.title,
+      event_venue: event.venue,
+      event_date: event.date,
+    };
+    bookings = [booking, ...bookings];
+    return HttpResponse.json(booking, { status: 201 });
+  }),
+
+  http.post("*/bookings/:bookingId/cancel", ({ params }) => {
+    const booking = bookings.find((b) => b.id === Number(params.bookingId));
+    if (!booking) {
+      return HttpResponse.json({ detail: "Booking not found" }, { status: 404 });
+    }
+    if (booking.status === "cancelled") {
+      return HttpResponse.json({ detail: "Booking is already cancelled" }, { status: 400 });
+    }
+    booking.status = "cancelled";
+    return HttpResponse.json(booking);
+  }),
 
   http.post("*/auth/register", async ({ request }) => {
     const { name, email, password } = await request.json();

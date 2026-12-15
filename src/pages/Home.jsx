@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import EventCard from "../components/EventCard";
 import { getEvents } from "../api/events";
 
-export const CATEGORIES = ["All", "Music", "Tech", "Comedy", "Sports", "Food"];
+const CATEGORIES = ["All", "Music", "Tech", "Comedy", "Sports", "Food"];
 
 export default function Home() {
   const [events, setEvents] = useState([]);

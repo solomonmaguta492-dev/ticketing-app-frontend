@@ -21,7 +21,7 @@ describe("App routes", () => {
     expect(screen.getByText(/© 2026 TiketiHub/)).toBeInTheDocument();
   });
 
-  it("shows the login and register pages", () => {
+  it("shows the login page", () => {
     renderAt("/login");
     expect(screen.getByRole("heading", { name: "Log in" })).toBeInTheDocument();
   });
@@ -31,10 +31,17 @@ describe("App routes", () => {
     expect(screen.getByRole("heading", { name: "Log in" })).toBeInTheDocument();
   });
 
-  it("shows the bookings placeholder to a logged-in user", async () => {
+  it("shows my bookings to a logged-in user", async () => {
     localStorage.setItem("token", "mock-token-2");
     renderAt("/my-bookings");
-    expect(await screen.findByText("This page is being built by Korir.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "My bookings" })).toBeInTheDocument();
+    expect(await screen.findByRole("article", { name: "Nairobi Jazz Night" })).toBeInTheDocument();
+  });
+
+  it("shows the booking page to a logged-in user", async () => {
+    localStorage.setItem("token", "mock-token-2");
+    renderAt("/events/1/book");
+    expect(await screen.findByRole("button", { name: "Confirm booking" })).toBeInTheDocument();
   });
 
   it("shows page not found for unknown addresses", () => {
