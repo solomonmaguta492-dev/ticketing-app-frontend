@@ -77,7 +77,7 @@ export function AuthProvider({ children }) {
     try {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (err) {
-      throw new Error(formatAuthError(err));
+      throw new Error(formatAuthError(err), { cause: err });
     }
   }, []);
 
@@ -91,7 +91,7 @@ export function AuthProvider({ children }) {
         role: "user",
       });
     } catch (err) {
-      throw new Error(formatAuthError(err));
+      throw new Error(formatAuthError(err), { cause: err });
     }
   }, []);
 
@@ -99,7 +99,7 @@ export function AuthProvider({ children }) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      throw new Error(formatAuthError(err));
+      throw new Error(formatAuthError(err), { cause: err });
     }
   }, []);
 

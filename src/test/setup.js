@@ -74,10 +74,8 @@ const mockUsersByToken = {
 };
 
 let authListeners = [];
-let currentUser = null;
 
 function notifyAuth(user) {
-  currentUser = user;
   authListeners.forEach((cb) => cb(user));
 }
 
@@ -182,7 +180,6 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   authListeners = [];
-  currentUser = null;
 });
 
 afterAll(() => server.close());
