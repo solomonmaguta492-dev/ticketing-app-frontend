@@ -8,7 +8,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import BookEvent from "./pages/BookEvent";
 import MyBookings from "./pages/MyBookings";
-import ComingSoon from "./pages/ComingSoon";
+import AdminEvents from "./pages/AdminEvents";
+import AdminEventForm from "./pages/AdminEventForm";
 import NotFound from "./pages/NotFound";
 
 
@@ -40,11 +41,29 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* Admin-only pages */}
+        <Route
+          path="admin/events"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminEvents />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="admin/events/new"
           element={
             <ProtectedRoute adminOnly>
-              <ComingSoon title="Create an event" owner="Korir" />
+              <AdminEventForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/events/:eventId/edit"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminEventForm />
             </ProtectedRoute>
           }
         />
