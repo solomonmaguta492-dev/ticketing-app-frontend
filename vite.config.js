@@ -14,6 +14,9 @@ export default defineConfig({
       reporter: ["text", "html"],
       include: ["src/**/*.{js,jsx}"],
       exclude: ["src/main.jsx", "src/mocks/browser.js", "src/test/**", "src/**/*.test.{js,jsx}"],
+      thresholds: {
+        lines: 75,
+      },
     },
   },
 });
