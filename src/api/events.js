@@ -11,3 +11,15 @@ export function getEvents({ category, search } = {}) {
 export function getEvent(eventId) {
   return apiFetch(`/events/${eventId}`);
 }
+
+export function createEvent(data) {
+  return apiFetch("/events", { method: "POST", body: JSON.stringify(data) });
+}
+
+export function updateEvent(eventId, data) {
+  return apiFetch(`/events/${eventId}`, { method: "PUT", body: JSON.stringify(data) });
+}
+
+export function deleteEvent(eventId) {
+  return apiFetch(`/events/${eventId}`, { method: "DELETE" });
+}
