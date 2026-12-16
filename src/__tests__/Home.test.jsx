@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
-import * as firestore from "firebase/firestore";
+import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { server } from "../mocks/server";
 import Home from "../pages/Home";
 
 function renderHome() {
@@ -30,7 +31,10 @@ describe("Home page", () => {
 
     expect(await screen.findByText("Laugh Festival")).toBeInTheDocument();
     expect(screen.queryByText("Nairobi Jazz Night")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Comedy" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Comedy" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("searches events by title", async () => {
@@ -41,7 +45,9 @@ describe("Home page", () => {
     await user.type(screen.getByLabelText("Search events"), "rugby");
     await user.click(screen.getByRole("button", { name: "Search" }));
 
-    expect(await screen.findByText("Rugby Sevens Watch Party")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Rugby Sevens Watch Party"),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Nairobi Jazz Night")).not.toBeInTheDocument();
   });
 
@@ -53,12 +59,20 @@ describe("Home page", () => {
     await user.type(screen.getByLabelText("Search events"), "zzz");
     await user.click(screen.getByRole("button", { name: "Search" }));
 
-    expect(await screen.findByText(/No events match your search/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/No events match your search/),
+    ).toBeInTheDocument();
   });
 
   it("shows the error when events can't load", async () => {
-    vi.spyOn(firestore, "getDocs").mockRejectedValueOnce(new Error("Server is down"));
+    server.use(
+      http.get("*/events", () =>
+        HttpResponse.json({ detail: "Server is down" }, { status: 500 }),
+      ),
+    );
     renderHome();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Server is down");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Server is down",
+    );
   });
 });

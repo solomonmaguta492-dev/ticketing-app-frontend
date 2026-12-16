@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { describe, expect, it, vi } from "vitest";
-import * as firestore from "firebase/firestore";
+import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { server } from "../mocks/server";
 import EventDetails from "../pages/EventDetails";
 
 function renderDetails(eventId) {
@@ -18,7 +19,9 @@ function renderDetails(eventId) {
 describe("Event details page", () => {
   it("shows the event and its tickets left", async () => {
     renderDetails(1);
-    expect(await screen.findByRole("heading", { name: "Nairobi Jazz Night" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Nairobi Jazz Night" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("58 tickets left")).toBeInTheDocument();
     expect(screen.getByText("Alliance Française")).toBeInTheDocument();
   });
@@ -48,7 +51,9 @@ describe("Event details page", () => {
     await user.click(screen.getByRole("button", { name: "Fewer tickets" }));
 
     expect(screen.getByTestId("quantity")).toHaveTextContent("1");
-    expect(screen.getByRole("link", { name: /Book 1 ticket/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Book 1 ticket/ }),
+    ).toBeInTheDocument();
   });
 
   it("never goes above ten tickets", async () => {
@@ -65,43 +70,60 @@ describe("Event details page", () => {
 
   it("shows sold out instead of the booking box", async () => {
     renderDetails(3);
-    expect(await screen.findByText("This event is sold out.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "More tickets" })).not.toBeInTheDocument();
+    expect(
+      await screen.findByText("This event is sold out."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "More tickets" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows a message for an event that doesn't exist", async () => {
     renderDetails(999);
-    expect(await screen.findByRole("alert")).toHaveTextContent("This event doesn't exist.");
-    expect(screen.getByRole("link", { name: "Back to events" })).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This event doesn't exist.",
+    );
+    expect(
+      screen.getByRole("link", { name: "Back to events" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the server's message for other errors", async () => {
-    vi.spyOn(firestore, "getDoc").mockRejectedValueOnce(new Error("Server is down"));
+    server.use(
+      http.get("*/events/:eventId", () =>
+        HttpResponse.json({ detail: "Server is down" }, { status: 500 }),
+      ),
+    );
     renderDetails(1);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Server is down");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Server is down",
+    );
   });
 
   it("shows the event image when there is one", async () => {
-    vi.spyOn(firestore, "getDoc").mockResolvedValueOnce({
-      exists: () => true,
-      id: "7",
-      data: () => ({
-        id: 7,
-        title: "Photo Walk",
-        description: "A walk through the city.",
-        venue: "CBD",
-        category: "Art",
-        date: "2027-02-01T09:00:00",
-        price: "300.00",
-        total_tickets: 20,
-        tickets_left: 5,
-        image_url: "https://example.com/walk.jpg",
-        created_by: 1,
-        created_at: "2026-12-01T10:00:00",
-      }),
-    });
+    server.use(
+      http.get("*/events/:eventId", () =>
+        HttpResponse.json({
+          id: "7",
+          title: "Photo Walk",
+          description: "A walk through the city.",
+          venue: "CBD",
+          category: "Art",
+          date: "2027-02-01T09:00:00",
+          price: "300.00",
+          total_tickets: 20,
+          tickets_left: 5,
+          image_url: "https://example.com/walk.jpg",
+          created_by: "1",
+          created_at: "2026-12-01T10:00:00",
+        }),
+      ),
+    );
     const { container } = renderDetails(7);
     await screen.findByRole("heading", { name: "Photo Walk" });
-    expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/walk.jpg");
+    expect(container.querySelector("img")).toHaveAttribute(
+      "src",
+      "https://example.com/walk.jpg",
+    );
   });
 });
