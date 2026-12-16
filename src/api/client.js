@@ -1,3 +1,5 @@
+import { auth } from "../../firebase";
+
 export const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 export class ApiError extends Error {
@@ -7,8 +9,21 @@ export class ApiError extends Error {
   }
 }
 
+// Firebase gives a fresh login token; tests and mocks fall back to the saved one
+async function getToken() {
+  const user = auth?.currentUser;
+  if (user && typeof user.getIdToken === "function") {
+    try {
+      return await user.getIdToken();
+    } catch {
+      return localStorage.getItem("token");
+    }
+  }
+  return localStorage.getItem("token");
+}
+
 export async function apiFetch(path, options = {}) {
-  const token = localStorage.getItem("token");
+  const token = await getToken();
   const headers = {
     ...(typeof options.body === "string" ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
