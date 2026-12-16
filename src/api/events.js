@@ -1,35 +1,13 @@
-import { collection, getDocs, doc, getDoc } from "firebase/firestore";
-import { db } from "../../firebase";
+import { apiFetch } from "./client";
 
-export async function getEvents({ category, search } = {}) {
-  const snapshot = await getDocs(collection(db, "events"));
-  let events = snapshot.docs.map((item) => ({
-    id: item.id,
-    ...item.data(),
-  }));
-
-  if (category) {
-    events = events.filter(
-      (event) => event.category?.toLowerCase() === category.toLowerCase()
-    );
-  }
-
-  if (search) {
-    const query = search.toLowerCase();
-    events = events.filter(
-      (event) =>
-        event.title?.toLowerCase().includes(query) ||
-        event.venue?.toLowerCase().includes(query)
-    );
-  }
-
-  return events;
+export function getEvents({ category, search } = {}) {
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
+  if (search) params.set("search", search);
+  const query = params.toString();
+  return apiFetch(`/events${query ? `?${query}` : ""}`);
 }
 
-export async function getEvent(eventId) {
-  const snap = await getDoc(doc(db, "events", String(eventId)));
-  if (!snap.exists()) {
-    throw new Error("This event doesn't exist.");
-  }
-  return { id: snap.id, ...snap.data() };
+export function getEvent(eventId) {
+  return apiFetch(`/events/${eventId}`);
 }
