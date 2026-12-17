@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #0A1428;
+  --color-nav: #172554;
+  --color-card: #13213F;
+  --color-line: #1E3A8A;
+  --color-primary: #2563EB;
+  --color-soft: #93C5FD;
+  --color-accent: #F97316;
+  --color-accent-dark: #EA580C;
+  --color-on-accent: #431407;
+  --color-text: #F8FAFC;
+  --color-muted: #94A3B8;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
