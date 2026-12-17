@@ -3,7 +3,7 @@ import { apiFetch } from "./client";
 export function createBooking(eventId, quantity) {
   return apiFetch("/bookings", {
     method: "POST",
-    body: JSON.stringify({ event_id: Number(eventId), quantity }),
+    body: JSON.stringify({ event_id: eventId, quantity }),
   });
 }
 
