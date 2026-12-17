@@ -6,7 +6,7 @@ This repo is the React frontend. The API lives in [ticketing-backend](https://gi
 
 ## Live links
 
-- Website: https://ticketing-app-frontend-ron.vercel.app
+- Website: https://ticketing-app-frontend-roan.vercel.app
 - API: https://ticketihub-backend.onrender.com
 - API docs: https://ticketihub-backend.onrender.com/docs
 
